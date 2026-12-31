@@ -1,0 +1,63 @@
+{
+  "model": "d1t_nano",
+  "confirmed": false,
+  "partial_updates_verified": false,
+  "joints": [
+    {
+      "name": "Joint2",
+      "channel": 1,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        -1.57,
+        1.57
+      ]
+    },
+    {
+      "name": "Joint3",
+      "channel": 2,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        -1.57,
+        1.57
+      ]
+    },
+    {
+      "name": "Joint4",
+      "channel": 3,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        -2.36,
+        2.36
+      ]
+    },
+    {
+      "name": "Joint5",
+      "channel": 4,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        -1.57,
+        1.57
+      ]
+    },
+    {
+      "name": "Joint6",
+      "channel": 5,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        -2.36,
+        2.36
+      ]
+    }
+  ],
+  "gripper": {
+    "channel": 6,
+    "open_deg": null,
+    "closed_deg": null
+  },
+  "network_interface": ""
+}

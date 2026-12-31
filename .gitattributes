@@ -1,1 +1,4 @@
 *.STL filter=lfs diff=lfs merge=lfs -text
+src/acetele/apps/web/static/** linguist-generated=true
+src/acetele/apps/web/static/assets/* -diff
+src/acetele/apps/web/static/THIRD_PARTY_LICENSES.md -text -diff

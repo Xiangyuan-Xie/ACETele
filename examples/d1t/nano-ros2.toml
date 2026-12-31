@@ -1,0 +1,11 @@
+[session]
+role = "follower"
+mode = "ee_pose"
+transport = "ros2"
+
+[robot]
+model = "d1t_nano"
+
+[controller]
+transport = "ros2"
+namespace = "/acetele/d1t_nano"

@@ -1,0 +1,8 @@
+[session]
+role = "leader"
+mode = "joint"
+transport = "zmq"
+
+[input]
+type = "ace_leader"
+preset = "feetech_hls_ttl"

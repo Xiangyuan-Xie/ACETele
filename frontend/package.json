@@ -1,0 +1,39 @@
+{
+  "name": "acetele-operator",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite build --watch",
+    "format": "prettier --write src index.html vite.config.ts",
+    "lint": "tsc --noEmit && prettier --check src index.html vite.config.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.2",
+    "@mantine/core": "9.9.3",
+    "@mantine/hooks": "9.9.3",
+    "@tabler/icons-react": "3.65.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-resizable-panels": "4.28.2",
+    "three": "0.180.0",
+    "three-viewport-gizmo": "2.2.0",
+    "uplot": "1.6.32",
+    "urdf-loader": "0.12.6"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.180.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "prettier": "3.6.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "semi": false,
+    "printWidth": 100
+  }
+}

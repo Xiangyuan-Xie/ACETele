@@ -1,0 +1,7 @@
+[session]
+role = "leader"
+mode = "joint"
+transport = "ros2"
+
+[input]
+type = "ace_leader"

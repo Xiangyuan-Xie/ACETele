@@ -1,1 +1,0 @@
-"""Packaged robot model assets."""

@@ -1,49 +1,79 @@
 [build-system]
-requires = ["setuptools>=59.6.0", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "acetele"
-version = "0.2.0"
-description = "A real-time remote teleoperation system for controlling robotic platforms."
-readme = { file = "README.md", content-type = "text/markdown" }
-authors = [
-    { name = "Xiangyuan Xie", email = "dragonboat_xxy@163.com" }
-]
-license = { text = "Apache-2.0" }
-keywords = ["python", "robotic", "teleoperation"]
-classifiers = [
-    "License :: OSI Approved :: Apache Software License",
-    "Programming Language :: Python :: 3",
-    "Operating System :: OS Independent"
-]
+version = "0.3.0"
+description = "Device-independent teleoperation with ROS 2, ZeroMQ and an operator-side 3D viewer"
+authors = [{ name = "Xiangyuan Xie", email = "dragonboat_xxy@163.com" }]
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]
 requires-python = ">=3.10"
-dependencies = [
-    "loguru",
-    "numpy",
-    "pin",
-    "pygame",
-    "pyserial",
-    "tomli",
-    "tqdm",
+dependencies = ["numpy>=1.23", "msgpack>=1.0,<2", "tomli>=2; python_version < '3.11'"]
+
+[project.urls]
+Homepage = "https://github.com/Xiangyuan-Xie/ACETele"
+Issues = "https://github.com/Xiangyuan-Xie/ACETele/issues"
+
+[project.optional-dependencies]
+ace = ["pyserial>=3.5", "pin>=2.7", "scipy>=1.10"]
+motion = ["pin>=2.7", "scipy>=1.10"]
+zmq = ["pyzmq>=25"]
+joystick = ["pygame>=2.5"]
+xr = ["scipy>=1.10"]
+web = ["fastapi>=0.115", "anyio>=4.4", "uvicorn>=0.30", "websockets>=13"]
+camera = ["opencv-python-headless>=4.8", "zstandard>=0.22", "pyrealsense2>=2.55; platform_machine=='x86_64'"]
+dev = [
+    "acetele[ace,zmq,web,xr]", "pytest>=8", "build>=1", "httpx>=0.27", "ruff==0.17.1",
+    "mypy>=1.13", "playwright>=1.52", "opencv-python-headless>=4.8", "zstandard>=0.22",
 ]
+
+[project.scripts]
+acetele = "acetele.apps.cli:main"
+
+[project.entry-points."acetele.robots"]
+ace_follower = "acetele.adapters.robots.ace.robot:AceRobot"
+d1t = "acetele.adapters.robots.d1t.robot:D1Robot"
+d1t_nano = "acetele.adapters.robots.d1t.robot:D1Nano"
+
+[project.entry-points."acetele.inputs"]
+ace_leader = "acetele.adapters.inputs.arm:ArmInput"
+xr = "acetele.adapters.inputs.xr:XRInput"
+joystick = "acetele.adapters.inputs.joystick:JoystickInput"
+keyboard = "acetele.adapters.inputs.keyboard:KeyboardInput"
+web = "acetele.apps.web.input:WebInput"
 
 [tool.setuptools]
 include-package-data = false
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["acetele*"]
-exclude = [
-    "build*",
-    "tests*",
-]
+where = ["src"]
+namespaces = false
 
 [tool.setuptools.package-data]
-"acetele.config" = ["presets/ace_leader/*.toml", "presets/ace_follower/*.toml"]
-"acetele.model.robots.ace_follower" = ["description/*.urdf", "description/meshes/*.STL"]
-"acetele.model.robots.ace_leader" = ["description/*.urdf", "description/*.xml", "description/meshes/*.STL"]
+acetele = ["py.typed"]
+"acetele.adapters.robots.ace" = ["presets/*/*.toml", "assets/*/*.urdf", "assets/*/*.xml", "assets/*/meshes/*.STL"]
+"acetele.adapters.px4" = ["*.msg"]
+"acetele.adapters.robots.d1t" = ["assets/*/*.urdf"]
+"acetele.apps.web" = ["static/*", "static/assets/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["third_party"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["third_party", "build", "install", "log", "frontend"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B023", "RUF100", "PLW1509"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+files = ["src/acetele/sdk", "src/acetele/session.py", "src/acetele/teleop.py", "src/acetele/config.py", "src/acetele/transport/protocol.py", "src/acetele/transport/worker.py", "src/acetele/apps/web/controls.py"]
+follow_imports = "silent"
+check_untyped_defs = true

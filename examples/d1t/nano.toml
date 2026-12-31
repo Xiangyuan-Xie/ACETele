@@ -1,0 +1,11 @@
+[session]
+role = "follower"
+transport = "zmq"
+mode = "ee_pose"
+
+[robot]
+model = "d1t_nano"
+
+[controller]
+transport = "ipc"
+endpoint = "ipc:///tmp/acetele-d1t-nano.sock"

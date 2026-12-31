@@ -1,0 +1,7 @@
+data_collector_node:
+  ros__parameters:
+    save_path: "~/data/"
+    topics:
+      - "^/acetele/.*"
+      - "^/fmu/.*"
+      - "^/camera/(?!.*(compressed|theora)).*"

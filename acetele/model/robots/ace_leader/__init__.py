@@ -1,1 +1,0 @@
-"""ACELeader model assets."""

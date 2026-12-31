@@ -1,0 +1,8 @@
+[session]
+role = "follower"
+mode = "joint"
+transport = "ros2"
+
+[robot]
+model = "ace_follower"
+preset = "feetech_hls_ttl"

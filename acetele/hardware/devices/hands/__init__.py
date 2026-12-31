@@ -1,1 +1,0 @@
-"""Dexterous-hand device families."""

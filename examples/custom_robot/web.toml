@@ -1,0 +1,10 @@
+[session]
+role = "leader"
+transport = "zmq"
+
+[input]
+type = "web"
+
+[web]
+model_dir = "models"
+port = 8080

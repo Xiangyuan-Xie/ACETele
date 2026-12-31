@@ -1,0 +1,73 @@
+{
+  "model": "d1t",
+  "confirmed": false,
+  "partial_updates_verified": false,
+  "joints": [
+    {
+      "name": "J0",
+      "channel": 0,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "J1",
+      "channel": 1,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "J2",
+      "channel": 2,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "J3",
+      "channel": 3,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "J4",
+      "channel": 4,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "J5",
+      "channel": 5,
+      "sign": 1,
+      "zero_deg": 0,
+      "limits": [
+        null,
+        null
+      ]
+    }
+  ],
+  "gripper": {
+    "channel": 6,
+    "open_deg": null,
+    "closed_deg": null
+  },
+  "network_interface": ""
+}

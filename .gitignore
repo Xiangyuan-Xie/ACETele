@@ -188,3 +188,11 @@ image/
 
 # Codex
 .codex
+
+# Frontend and ROS builds
+node_modules/
+install/
+log/
+*.tsbuildinfo
+playwright-report/
+*.key_secret

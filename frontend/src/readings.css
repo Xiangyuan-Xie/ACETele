@@ -1,0 +1,555 @@
+/* Pose values are shared by the monitor, the bottom strip and the jog wheel. */
+.frame {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.readings b,
+.trends b {
+  font-weight: 540;
+  white-space: nowrap;
+  color: var(--ink);
+}
+#coordinates > div,
+.joint-list > div {
+  display: flex;
+  color: var(--text);
+  align-items: center;
+  gap: 6px;
+}
+#coordinates b small {
+  font-size: 1em;
+}
+#coordinates > div:nth-child(-n + 3) b small {
+  font-size: 0.73em;
+  color: var(--muted);
+  font-weight: 450;
+}
+#coordinates > div.current,
+#coordinates .current b,
+#coordinates .current b small {
+  color: var(--accent);
+  font-weight: 610;
+}
+#instruments {
+  container: instruments / inline-size;
+}
+.readings.strip {
+  display: flex;
+  align-items: center;
+  gap: clamp(21px, 3cqw, 36px);
+  height: clamp(90px, 12.7vh, 114px);
+  padding: 0 var(--pad);
+  border-top: 1px solid var(--line);
+  flex: none;
+}
+.strip .readings-heading {
+  flex: none;
+  display: grid;
+  gap: 4px;
+  min-width: clamp(104px, 14cqw, 144px);
+  border-right: 1px solid var(--line);
+  align-content: center;
+  min-height: 50px;
+}
+.strip #coordinates,
+.joint-list {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  gap: 14px;
+}
+.strip #coordinates > div,
+.joint-list > div {
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.strip #coordinates b,
+.joint-list b {
+  font-size: clamp(16px, 2.05cqw, 21px);
+}
+.joint-list span {
+  max-width: 18ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.monitor {
+  position: absolute;
+  right: var(--pad);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 16px;
+  width: clamp(196px, 17.5cqw, 260px);
+  pointer-events: none;
+}
+.monitor .readings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 11px;
+  margin-bottom: 9px;
+}
+.monitor #coordinates > div {
+  justify-content: space-between;
+  height: clamp(32px, 4.8vh, 44px);
+  font-size: 15px;
+}
+.monitor #coordinates b {
+  font-size: 20px;
+}
+.monitor #coordinates small {
+  display: inline-block;
+  min-width: 44px;
+  padding-left: 10px;
+  font-weight: 440;
+  vertical-align: baseline;
+}
+.monitor #coordinates > div:nth-child(4) {
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  height: clamp(42px, calc(4.8vh + 10px), 54px);
+}
+.dial {
+  padding-block: clamp(9px, 1.52vh, 14px);
+  border-block: 1px solid var(--line);
+  position: relative;
+}
+.dial:after {
+  content: '';
+  position: absolute;
+  width: 1px;
+  background: var(--line);
+  inset: 16% 50%;
+}
+.dial #coordinates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, clamp(30px, 4.2vh, 38px));
+  grid-auto-flow: column;
+  column-gap: clamp(26px, 9cqw, 45px);
+}
+.dial #coordinates > div {
+  font-size: 15px;
+}
+.dial #coordinates b {
+  font-size: 16px;
+  margin-left: auto;
+}
+.dial #coordinates > div:nth-child(-n + 3) b small {
+  font-size: 0.86em;
+}
+.readonly {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 4px;
+  white-space: nowrap;
+}
+@container inspector (width<400px) {
+  .dial #coordinates > div,
+  .dial #coordinates b {
+    font-size: 14px;
+  }
+  .readonly {
+    margin: 0;
+    font-size: 10px;
+  }
+}
+@container instruments (width<830px) {
+  .strip .readings-heading {
+    min-width: auto;
+    padding-right: 16px;
+  }
+  .strip #coordinates,
+  .joint-list {
+    gap: 8px;
+  }
+  .readings.strip {
+    gap: 15px;
+    padding-inline: 16px;
+  }
+}
+@container instruments (width<710px) {
+  .readings.strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 11px 20px;
+    height: auto;
+  }
+  .strip .readings-heading {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 0;
+    border: none;
+  }
+  .strip #coordinates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+  .strip #coordinates > div {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .strip #coordinates b {
+    font-size: 14px;
+  }
+}
+@container instruments (width<480px) {
+  .strip #coordinates {
+    column-gap: 10px;
+  }
+  .strip #coordinates > div,
+  .strip #coordinates b {
+    font-size: 12px;
+  }
+}
+
+/* Current values and ten-second traces in observation mode. */
+.monitor-strip {
+  flex: none;
+  background: white;
+  border-top: 1px solid var(--line);
+  padding: clamp(8px, 1.65vh, 15px) var(--pad) clamp(12px, 2.65vh, 24px);
+}
+.strip-head,
+.plot-head {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.strip-head > span,
+.plot-head > span {
+  color: var(--muted);
+}
+.strip-head .plot-toggle {
+  margin-left: auto;
+  box-shadow: none;
+}
+.trends {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  margin-top: clamp(10px, 1.55vh, 14px);
+  margin-inline: calc(-1.5 * 1cqw);
+  padding-bottom: 4px;
+}
+.trends > div {
+  flex: 1;
+  min-width: 150px;
+  padding-inline: 1.5cqw;
+  color: var(--text);
+}
+.trends > div + div {
+  border-left: 1px solid var(--line);
+}
+.trends > div > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 15px;
+}
+.trends span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trends b {
+  font-size: 18px;
+}
+.trends svg {
+  display: block;
+  margin-top: 10px;
+  width: 100%;
+  height: clamp(28px, 4.8vh, 44px);
+  color: #3c73bb;
+}
+
+/* Expanded joint plot */
+#history {
+  container: plot / inline-size;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  padding: 0 0 8px;
+  background: white;
+}
+.plot-head {
+  flex: none;
+  gap: 18px;
+  padding: 0 var(--pad);
+  min-height: 60px;
+}
+.plot-head h2 {
+  margin-right: 8px;
+}
+.plot-head .mantine-NativeSelect-root {
+  min-width: 104px;
+  flex: none;
+  margin-left: auto;
+}
+.plot-head select {
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+}
+.plot-toggle.close {
+  border: none;
+  box-shadow: none;
+  position: relative;
+  padding: 0 0 0 14px;
+}
+.plot-toggle.close:before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 1px;
+  background: var(--line);
+}
+.legend {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.legend .u-legend {
+  font-size: 14px;
+  padding: 0;
+  text-align: left;
+  border-spacing: 0;
+}
+.legend .u-series {
+  margin-right: clamp(4px, 1.8cqw, 22px);
+}
+.legend .u-series:last-child {
+  margin-right: 0;
+}
+.legend .u-series th {
+  font-weight: 500;
+  padding: 0;
+}
+.legend button {
+  padding: 7px 3px;
+}
+.legend button:focus-visible {
+  outline-offset: -2px;
+}
+.legend .u-marker {
+  width: 18px;
+  height: 3px;
+  border-width: 1.5px !important;
+  border-radius: 2px;
+}
+.legend .u-series.u-off > th {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+.plot {
+  flex: 1;
+  min-height: 0;
+}
+@container plot (width < 840px) {
+  .plot-head {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding-inline: 14px;
+  }
+  .plot-head .legend {
+    order: 4;
+    flex-basis: 100%;
+  }
+  .legend .u-legend {
+    font-size: 13px;
+  }
+}
+@container plot (width < 405px) {
+  .legend .u-marker {
+    width: 12px;
+    margin-right: 1px;
+  }
+  .legend .u-legend {
+    font-size: 12px;
+  }
+  .legend button {
+    padding-inline: 2px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .trends > div {
+    min-width: 122px;
+    padding-inline: 1.1cqw;
+  }
+  .trends > div[data-space='gripper'] {
+    min-width: 148px;
+  }
+  .trends > div > div {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .trends b {
+    font-size: 15px;
+  }
+}
+@media (max-height: 670px) and (min-width: 801px) {
+  .monitor {
+    padding-block: 0;
+  }
+  .monitor #coordinates > div {
+    height: 30px;
+  }
+  .monitor #coordinates b {
+    font-size: 17px;
+  }
+}
+@media (max-width: 800px) {
+  .monitor,
+  .readings.strip {
+    position: static;
+    display: block;
+    transform: none;
+    width: 100%;
+    height: auto;
+    padding: 13px var(--pad);
+    background: white;
+    border-top: 1px solid var(--line);
+  }
+  .monitor {
+    position: absolute;
+    inset: auto 0 0;
+    height: 134px;
+  }
+  .readings.strip,
+  .monitor-strip {
+    grid-row: 4;
+  }
+  .readings .readings-heading {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    justify-content: space-between;
+    min-height: auto;
+    padding: 0;
+    margin-bottom: 8px;
+    border: none;
+  }
+  .readings h2,
+  .strip-head h2,
+  .plot-head h2 {
+    font-size: 15px;
+  }
+  .dial {
+    padding-block: 6px;
+  }
+  .dial:after,
+  .readonly {
+    display: none;
+  }
+  .readings #coordinates {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 30px);
+    column-gap: clamp(12px, 3.5vw, 24px);
+  }
+  .readings #coordinates > div,
+  .readings #coordinates > div:nth-child(4) {
+    margin: 0;
+    padding: 0;
+    gap: 3px;
+    height: auto;
+    border: none;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .readings #coordinates b {
+    font-size: 13px;
+    font-weight: 530;
+  }
+  .readings #coordinates > div:has(.readonly) :is(span, b),
+  .readings #coordinates > div:has(.readonly) b small {
+    color: #687584;
+  }
+  .readings #coordinates > div:nth-child(-n + 3) b small {
+    font-size: 0.91em;
+  }
+  .monitor #coordinates small {
+    min-width: 0;
+    padding: 0;
+  }
+  .joint-list {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .joint-list b {
+    font-size: 15px;
+  }
+  .monitor-strip {
+    padding: 12px var(--pad) 22px;
+  }
+  .strip-head {
+    gap: 14px;
+    font-size: 13px;
+  }
+  .strip-head button.plot-toggle {
+    padding-inline: 10px;
+    height: 40px;
+  }
+  .trends {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 18px;
+    margin: 10px calc(-1 * var(--pad)) 0;
+  }
+  .trends > div {
+    min-width: 0;
+    padding-inline: var(--pad);
+  }
+  .trends > div:nth-child(odd) {
+    border: none;
+  }
+  .trends b {
+    font-size: 16px;
+  }
+  .trends svg {
+    height: 32px;
+  }
+  .trends > div > div {
+    font-size: 14px;
+  }
+  #history {
+    border-top: 1px solid var(--line);
+  }
+  .plot-head {
+    min-height: 0;
+  }
+}
+@media (max-width: 365px) {
+  .joint-list b,
+  .joint-list span {
+    font-size: 13px;
+  }
+  .readings #coordinates {
+    column-gap: 8px;
+  }
+  .readings #coordinates > div,
+  .readings #coordinates > div:nth-child(4),
+  .readings #coordinates b {
+    font-size: 12px;
+  }
+}

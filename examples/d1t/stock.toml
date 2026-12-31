@@ -1,0 +1,15 @@
+[session]
+role = "follower"
+transport = "ros2"
+mode = "ee_pose"
+
+[robot]
+model = "d1t"
+# Supply a matching six-axis model and actual tool link.
+urdf_path = "models/d1t/d1t.urdf"
+joint_names = ["J0", "J1", "J2", "J3", "J4", "J5"]
+tool_frame = "tool"
+
+[controller]
+transport = "ros2"
+namespace = "/acetele/d1t"

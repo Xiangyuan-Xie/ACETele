@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>acetele_bringup</name>
+  <version>0.3.0</version>
+  <description>Start one role from ACETele's installed Python distribution</description>
+  <maintainer email="dragonboat_xxy@163.com">Xiangyuan Xie</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>acetele_interfaces</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

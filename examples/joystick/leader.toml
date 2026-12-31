@@ -1,0 +1,8 @@
+[session]
+role = "leader"
+mode = "ee_pose"
+transport = "zmq"
+
+[input]
+type = "joystick"
+name = "Xbox"

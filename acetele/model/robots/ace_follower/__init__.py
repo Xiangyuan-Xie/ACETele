@@ -1,1 +1,0 @@
-"""ACEFollower model assets."""

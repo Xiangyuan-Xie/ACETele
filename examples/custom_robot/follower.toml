@@ -1,0 +1,7 @@
+[session]
+role = "follower"
+transport = "zmq"
+mode = "joint"
+
+[robot]
+model = "example_arm"

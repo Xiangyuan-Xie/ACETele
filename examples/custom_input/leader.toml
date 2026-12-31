@@ -1,0 +1,10 @@
+[session]
+role = "leader"
+transport = "zmq"
+mode = "joint"
+
+[input]
+type = "example_input"
+
+[web]
+model_dir = "../custom_robot/models"

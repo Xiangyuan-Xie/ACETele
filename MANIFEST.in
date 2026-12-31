@@ -1,0 +1,13 @@
+include LICENSE NOTICE THIRD_PARTY_NOTICES README.md README.en.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md
+include AGENT.md .gitmodules .gitattributes .pre-commit-config.yaml
+recursive-include docs *.md *.webp *.svg
+include examples/custom_input/*.py examples/custom_input/*.toml
+include examples/custom_robot/*.py examples/custom_robot/*.toml
+recursive-include examples/custom_robot/models *.urdf
+include examples/ace/*.toml examples/d1t/*.toml examples/web/*.toml examples/xr/*.toml examples/joystick/*.toml examples/keyboard/*.toml
+include frontend/README.md frontend/index.html frontend/tsconfig.json frontend/package.json frontend/package-lock.json frontend/vite.config.ts
+recursive-include frontend/src *.ts *.tsx *.css
+recursive-include ros2/acetele_interfaces *.xml *.msg *.srv CMakeLists.txt
+recursive-include ros2/acetele_bringup *.py *.xml *.yaml CMakeLists.txt
+recursive-include native *.cpp *.hpp *.h *.c *.in *.json *.md CMakeLists.txt
+recursive-include tests *.py

@@ -1,0 +1,13 @@
+[session]
+role = "follower"
+mode = "joint"
+transport = "zmq"
+deployment = "px4_required"
+
+[robot]
+model = "ace_follower"
+preset = "feetech_hls_ttl"
+
+[px4]
+prefix = "~/.local/lib/acetele/xrce-2.4.2"
+agent_port = 8888

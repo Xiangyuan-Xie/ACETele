@@ -1,0 +1,99 @@
+name: Offline checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    runs-on: ubuntu-22.04
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -U pip
+      - run: python -m pip install -e ".[dev]" ./examples/custom_robot ./examples/custom_input
+      - run: ruff check src tests examples ros2 && ruff format --check src tests examples ros2
+      - run: python -m mypy
+      - name: Build native test targets without the hardware SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libjsoncpp-dev libzmq3-dev
+          cmake -S native/d1t_controller -B build/d1 -DBUILD_TESTING=ON
+          cmake --build build/d1 --parallel 2
+          ctest --test-dir build/d1 --output-on-failure
+          cc -std=c99 -Wall -Wextra -Werror -Inative/px4_bridge/include \
+            native/px4_bridge/src/arm_joint_state.c native/px4_bridge/tests/arm_joint_state_test.c \
+            -o build/px4-wire
+          build/px4-wire
+      - run: python -m playwright install --with-deps chromium
+        if: matrix.python == '3.12'
+      - name: Hardware-free unit and process tests
+        env:
+          ACETELE_D1_TEST_HOST: ${{ github.workspace }}/build/d1/d1_ipc_test_host
+          ACETELE_BROWSER_TESTS: ${{ matrix.python == '3.12' && '1' || '0' }}
+        run: python -m pytest -q -rs
+      - name: Build and verify a clean install outside the source tree
+        if: matrix.python == '3.12'
+        run: |
+          python -m build
+          python tests/integration/check_distribution.py dist/*.whl dist/*.tar.gz
+          python -m venv "$RUNNER_TEMP/consumer"
+          source "$RUNNER_TEMP/consumer/bin/activate"
+          wheel=$(realpath dist/*.whl)
+          python -m pip install "$wheel[web,zmq]" ./examples/custom_robot ./examples/custom_input pytest
+          python -m pip check
+          cp tests/integration/test_plugins.py "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          acetele list
+          python -m pytest -q test_plugins.py
+  frontend:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci && npm run lint && npm run build
+      - name: Require the checked-in offline bundle to match the sources
+        run: test -z "$(git status --porcelain -- src/acetele/apps/web/static)"
+  ros:
+    runs-on: ubuntu-22.04
+    container: ros:humble-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build interfaces and exercise CDR without a live node
+        run: |
+          apt-get update
+          apt-get install -y libjsoncpp-dev libzmq3-dev python3-msgpack python3-numpy python3-tomli
+          source /opt/ros/humble/setup.bash
+          colcon build --base-paths ros2
+          source install/setup.bash
+          PYTHONPATH="$PWD/src:$PYTHONPATH" python3 tests/integration/check_ros.py
+          cmake -S native/d1t_controller -B build/d1 -DACETELE_ROS2=ON
+          cmake --build build/d1 --parallel 2
+          ctest --test-dir build/d1 --output-on-failure

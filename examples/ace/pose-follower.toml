@@ -1,0 +1,8 @@
+[session]
+role = "follower"
+mode = "ee_pose"
+transport = "zmq"
+
+[robot]
+model = "ace_follower"
+preset = "feetech_hls_ttl"

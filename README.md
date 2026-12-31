@@ -1,332 +1,140 @@
-<a id="readme-top"></a>
-
 <div align="center">
-
-<p align="center">
-  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB.svg" alt="Python >= 3.10" /></a>
-  <a href="https://docs.ros.org/en/humble/"><img src="https://img.shields.io/badge/ROS%202-Humble-22314E.svg" alt="ROS 2 Humble" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="Apache-2.0" /></a>
-  <a href="https://pre-commit.com/"><img src="https://img.shields.io/badge/pre--commit-enabled-brightgreen.svg" alt="pre-commit enabled" /></a>
-</p>
-
-<h1 align="center">ACETele</h1>
-
-<p align="center">
-  让意图跨越距离，成为动作。
-  <br />
-  <a href="README.en.md">English</a>
-</p>
-
+  <img src="docs/assets/acetele.svg" width="72" height="72" alt="" />
+  <h1>ACETele</h1>
+  <p><strong>可自由组合输入设备和机械臂的遥操作框架</strong></p>
+  <p>
+    <a href="pyproject.toml"><img src="docs/assets/python.svg" alt="Python 3.10+" /></a>
+    <a href="docs/deployment.md#ros-2"><img src="docs/assets/ros.svg" alt="ROS 2 Humble" /></a>
+    <a href="docs/deployment.md#zeromq"><img src="docs/assets/transport.svg" alt="ZeroMQ" /></a>
+    <a href="LICENSE"><img src="docs/assets/license.svg" alt="Apache-2.0" /></a>
+  </p>
+  <p>
+    <a href="#先在本机跑通"><strong>快速开始</strong></a> ·
+    <a href="docs/adapters.md">开发插件</a> ·
+    <a href="docs/deployment.md">部署手册</a> ·
+    <a href="README.en.md">English</a>
+  </p>
+  <p><img src="docs/assets/workspace.webp" width="100%" alt="ACETele 工作台的末端点动轮盘。按住 +Z 时，模型显示移动方向，轮盘中央显示实测 Z 坐标" /></p>
+  <p><em>D1-T Nano 末端点动 · 简化模型与离线测试数据</em></p>
 </div>
+
+ACETele 把输入设备放在主端，把机械臂控制放在从端。你可以用手柄、XR 控制器或网页操作同一台机器人，也可以给现有输入设备换一台机械臂。两端通过 ZeroMQ 或 ROS 2 交换操作意图和实测状态。
 
 <details>
   <summary>目录</summary>
-  <ol>
-    <li><a href="#项目简介">项目简介</a></li>
-    <li><a href="#安装">安装</a></li>
-    <li><a href="#推荐入口">推荐入口</a></li>
-    <li><a href="#真机准备与标定">真机准备与标定</a></li>
-    <li><a href="#遥操作">遥操作</a></li>
-    <li><a href="#zeromq-与-px4">ZeroMQ 与 PX4</a></li>
-    <li><a href="#自定义配置">自定义配置</a></li>
-    <li><a href="#python-api">Python API</a></li>
-    <li><a href="#开发检查">开发检查</a></li>
-    <li><a href="#许可证">许可证</a></li>
-    <li><a href="#联系">联系</a></li>
-    <li><a href="#致谢">致谢</a></li>
-  </ol>
+
+- [先在本机跑通](#先在本机跑通)
+- [使用工作台](#使用工作台)
+- [接入自己的设备](#接入自己的设备)
+- [选择设备](#选择设备)
+- [参与开发](#参与开发)
+- [许可与致谢](#许可与致谢)
+
 </details>
 
-## 项目简介
+## 先在本机跑通
 
-ACETele 将机器人规格、运动学、控制、安全状态机和硬件总线收敛到同一套 `RobotRuntime`。目前支持 FEETECH HLS TTL、FEETECH SMS/SM RS485、FEETECH Modbus-RTU、FashionStar RS485 和 Linker Hand RS485。
+在 Linux 上准备 Python 3.10+ 和 Git LFS。下面用两个独立安装的插件驱动内存里的 **Example Arm**。工作台已随包提供，无需连接设备或安装 Node.js、ROS 和厂商 SDK。
 
 > [!WARNING]
-> 真机运行必须配备独立硬件急停。软件超时、扭矩禁用和总线诊断不能替代断电回路。
+> 以下命令只用于示例机械臂。换成真机配置前请完成[硬件检查](docs/deployment.md#硬件检查)。从端执行 `run` 就会读取位置、请求使能并进入保持，即使没有主端连接。请确认机械支撑、活动范围和独立硬件急停。网页的“软件停止”仅发送停止请求。
 
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
+### 1. 安装并检查
 
-## 安装
-
-要求 Python 3.10 或更高版本。ROS 2 Humble 仅在使用 ROS 2 适配器时需要。
-
-```bash
-git clone --recursive https://github.com/Xiangyuan-Xie/ACETele.git
+~~~bash
+git lfs install
+git clone https://github.com/Xiangyuan-Xie/ACETele.git
 cd ACETele
-
+git lfs pull
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .
-```
+python -m pip install -U pip
+python -m pip install -e '.[zmq,web]' ./examples/custom_robot ./examples/custom_input
+acetele list
+acetele check --config examples/custom_robot/follower.toml
+acetele check --config examples/custom_robot/web.toml
+~~~
 
-使用 SSH 时将 clone 地址替换为：
+### 2. 启动主端和从端
 
-```text
-git@github.com:Xiangyuan-Xie/ACETele.git
-```
+在当前终端启动示例机械臂。
 
-子模块使用相对 URL，会跟随主仓库的 HTTPS 或 SSH 克隆方式。
+~~~bash
+acetele run --config examples/custom_robot/follower.toml
+~~~
 
-### ZeroMQ 可选组件
+在仓库根目录另开一个终端，启动网页输入。
 
-```bash
-python -m pip install -e apps/ace_operator_ui
-python -m pip install -e zeromq/ace_robot_zmq
+~~~bash
+source .venv/bin/activate
+acetele run --config examples/custom_robot/web.toml
+~~~
 
-# Follower 双 RealSense 图传
-python -m pip install -e "zeromq/ace_robot_zmq[camera]"
+### 3. 试一次点动
 
-# Leader 图传界面
-python -m pip install -e "zeromq/ace_robot_zmq[visualization]"
-```
+打开 [127.0.0.1:8080](http://127.0.0.1:8080)。确认设备名称为 **Example Arm** 后，点击**获取控制权**。
 
-### ROS 2 工作空间
+1. 在列表中选择 `base`，核对模型上的蓝色标记。选择关节不会触发运动。
+2. 按住面板下方的 **＋ base**，观察模型和实测角度。松开按键或按 `Esc` 结束点动。
+3. 展开**关节曲线**，查看刚才的角度变化。测试结束后，在两个终端分别按 `Ctrl+C` 退出。
 
-首次使用 `rosdep` 时，先运行一次 `sudo rosdep init`。
+<details>
+  <summary>用外部输入插件驱动同一台示例机械臂</summary>
 
-```bash
-source /opt/ros/humble/setup.bash
-sudo apt install -y python3-colcon-common-extensions python3-rosdep
-rosdep update
-rosdep install --from-paths ros2 third_party/px4_msgs \
-  third_party/realsense_ros --ignore-src -r -y
+结束刚才的两个进程，重新启动示例从端，再用下面的命令启动主端。输入插件向两个关节提供目标值，网页以只读方式显示反馈。
 
-colcon build --symlink-install \
-  --base-paths ros2 third_party/px4_msgs third_party/realsense_ros
-source install/setup.bash
-```
+~~~bash
+acetele run --config examples/custom_input/leader.toml --web
+~~~
 
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
+</details>
 
-## 推荐入口
+## 使用工作台
 
-```bash
-python -m acetele.tools.tui
-```
-
-TUI 会先执行不打开串口的静态预检，再直接执行确认后的操作：
-
-| 工作流 | 用途 |
+| 功能 | 操作 |
 | --- | --- |
-| `Launch ROS 2 Robot` | 启动 ROS 2 Leader 或 Follower |
-| `Launch ZMQ Robot` | 启动点对点 ZeroMQ 遥操作 |
-| `Calibrate FEETECH Home` | 写入整机 FEETECH Home 偏置 |
+| 手动控制 | 在 `[input]` 中设置 `type = "web"`。同一时间仅一个窗口可获取控制权。窗口失焦或反馈超时后，需重新获取控制权 |
+| 关节点动 | 选择关节，按住加号或减号键调节角度。选择夹爪后，按键切换为“张开”和“闭合” |
+| 末端点动 | 选择“平移”或“旋转”，按住轮盘方向键。松开按键或移出当前扇区即结束点动。换向需重新按下 |
+| 三维视图 | 左键拖动旋转，右键拖动平移，滚轮缩放。从“视图”菜单重置视角、切换网格和坐标系，或叠加目标姿态 |
+| 关节曲线 | 展开后可查看最近 5、10 或 30 秒的角度变化。点击图例中的关节名切换曲线显示 |
+| 只读监视 | 使用手柄、主臂等输入设备时，在主端启动命令中加 `--web`。页面仅显示反馈、曲线和[可选相机预览](docs/deployment.md#相机与录制) |
 
-内置配置位于 `acetele/config/presets/`：
+工作台按插件声明的能力显示控制项。**Example Arm** 只支持关节和夹爪点动。**D1-T Nano** 还可沿 X、Z 轴平移，或调节滚转角（Roll）与俯仰角（Pitch）。点动方向以基座坐标系为准，详见[工作台操作](docs/deployment.md#工作台操作)。未连接时的模型预览和数据中断前的最后一帧均无法反映机器人当前位置。
 
-| 配置 | 硬件 |
-| --- | --- |
-| `ace_leader/feetech_hls_ttl.toml` | HLS TTL Leader |
-| `ace_follower/feetech_hls_ttl.toml` | HLS TTL Follower |
-| `ace_follower/feetech_sms_rs485.toml` | SMS/SM RS485 Follower |
-| `ace_follower/fashionstar_rs485.toml` | FashionStar RS485 Follower |
+## 接入自己的设备
 
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
+从对应的示例包开始，实现 `acetele.sdk` 接口并注册 Python 入口点。安装到主端或从端的环境后，用 `acetele list` 检查发现结果。
 
-## 真机准备与标定
+| 插件 | 接口 | 入口点组 | 可运行示例 |
+| --- | --- | --- | --- |
+| 机器人 | `Robot` | `acetele.robots` | [实现](examples/custom_robot/example_arm.py) · [注册](examples/custom_robot/pyproject.toml) |
+| 输入设备 | `Input` | `acetele.inputs` | [实现](examples/custom_input/example_input.py) · [注册](examples/custom_input/pyproject.toml) |
 
-1. 核对电源、急停、串口、舵机 ID、型号、方向和机械限位。
-2. 将当前用户加入串口组，然后重新登录：
+[插件指南](docs/adapters.md) 介绍关节顺序、单位、坐标系、URDF 和离线检查。[架构说明](docs/architecture.md) 说明同步、限速、断连处理以及设备进程各自的职责。
 
-   ```bash
-   sudo usermod -aG dialout "$USER"
-   ```
+## 选择设备
 
-3. 将所有关节手动放到 RobotSpec 声明的机械 Home 姿态。
-4. 运行 TUI，选择 `Calibrate FEETECH Home`，检查完整写入清单后确认。
+| 任务 | 配置示例 | 安装选项或额外条件 |
+| --- | --- | --- |
+| ACE 主从关节跟随 | [主端](examples/ace/leader.toml) · [从端](examples/ace/follower.toml) | `.[ace,zmq]`，核对各自的硬件配置 |
+| XR 右手柄控制末端 | [XR 输入](examples/xr/leader.toml) · [ACE 末端模式](examples/ace/pose-follower.toml) | 主端 `.[xr,zmq]` 和 XRoboToolkit PC Service 及 Python 绑定 |
+| D1-T 原版六轴 | [原版](examples/d1t/stock.toml) | 另备匹配的六轴 URDF、工具坐标系和[本地控制器](native/d1t_controller/README.md) |
+| D1-T Nano 改装五轴 | [本机 IPC](examples/d1t/nano.toml) · [ROS 2](examples/d1t/nano-ros2.toml) | `.[motion,zmq]` 或 ROS 2、本地控制器与实测标定 |
+| 临时点动 | [网页](examples/web/leader.toml) · [键盘](examples/keyboard/leader.toml) · [手柄](examples/joystick/leader.toml) | 主端分别安装 `.[web,zmq]`、`.[zmq]`、`.[joystick,zmq]` |
+| ROS 2 主从 | [主端](examples/ace/ros2-leader.toml) · [从端](examples/ace/ros2-follower.toml) | [构建接口与启动包](docs/deployment.md#ros-2) |
+| 向 PX4 发布实测臂状态 | [强制发布](examples/ace/px4-follower.toml) | 默认 `standalone` 不依赖 PX4。启用 `px4_required` 前配置 [XRCE](native/px4_bridge/README.md) 或 ROS 2 消息 |
 
-标定会写入非易失偏置，并覆盖机械臂与末端执行器的全部 FEETECH 关节。该流程不适用于
-FashionStar、FEETECH Modbus 或 Linker Hand。
+`acetele check --config 文件.toml --json` 列出静态能力和已知限制。它不会打开硬件，也无法确认接线、固件、控制器可用性或现场安全。`calibrate` 是单独的本地 EEPROM 写入流程。
 
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
+## 参与开发
 
-## 遥操作
+- 从旧版本升级请阅读 [0.3 迁移说明](CHANGELOG.md)，主从端需要一起升级。
+- 修改代码前请阅读[贡献与验证流程](CONTRIBUTING.md)和[行为准则](CODE_OF_CONDUCT.md)。工作台的构建方式见[前端说明](frontend/README.md)。
+- [报告问题](https://github.com/Xiangyuan-Xie/ACETele/issues) · [私下报告安全问题](SECURITY.md)
 
-在 Leader 和 Follower 主机分别启动 TUI，选择对应 RobotSpec 和相同的遥操作模式。
+## 许可与致谢
 
-启动流程：
+ACETele 采用 [Apache-2.0](LICENSE) 许可。模型、组件和独立 SDK 的来源见[第三方说明](docs/third-party.md)。
 
-1. Follower 读取当前位置，上电并进入保持状态。
-2. Leader 收到 Follower 状态后自动对齐。
-3. 对齐完成后，先将 Leader 夹爪释放到 `0.25` 以下，再夹到 `0.75` 以上。
-4. 系统进入 `TRACKING`，Leader 机械臂切换到本地力矩辅助。
-
-短时网络抖动只保留最新目标；持续失联会停止远端命令并进入 `HOLD`。重新连接后必须重新
-同步。Follower 的位置保持、Leader 的重力辅助和通信超时均不能代替硬件急停。
-
-### 遥操作模式
-
-| 模式 | 行为 |
-| --- | --- |
-| `joint` | 默认模式，直接映射关节位置 |
-| `ee_pose` | Leader 正运动学、相对位姿映射、Follower 逆运动学 |
-
-`ee_pose` 默认平移比例为 `2.0`，旋转比例为 `1.0`。当前 4-DOF 机械臂只能跟踪完整
-SE(3) 目标的可达投影，位置任务优先于不可达姿态。
-
-### ROS 2 手动启动
-
-推荐使用 TUI。需要脚本化运行时可直接调用：
-
-```bash
-# Follower
-ros2 launch ace_robot_ros2 ace_robot.launch.py \
-  config_path:="$PWD/acetele/config/presets/ace_follower/feetech_hls_ttl.toml" \
-  teleop_mode:=joint
-
-# Leader
-ros2 launch ace_robot_ros2 ace_robot.launch.py \
-  config_path:="$PWD/acetele/config/presets/ace_leader/feetech_hls_ttl.toml" \
-  teleop_mode:=joint
-```
-
-位姿模式在两侧统一增加：
-
-```text
-teleop_mode:=ee_pose translation_scale:=2.0 rotation_scale:=1.0
-```
-
-显式急停服务：
-
-```text
-/ace_leader/emergency_stop
-/ace_follower/emergency_stop
-```
-
-Follower 会将 4 至 14 个机械臂关节的滤波后实测位置和速度发布到
-`/fmu/in/arm_joint_state`；夹爪和灵巧手不进入该消息。
-
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
-
-## ZeroMQ 与 PX4
-
-ZeroMQ 使用 Leader 命令端口 `5555` 和 Follower 状态端口 `5556`。Follower 还会启动固定
-版本的 XRCE Agent 与原生 sidecar，经 UDP `8888` 向 PX4 发布 `ArmJointState`。
-
-首次使用前构建 XRCE 组件：
-
-```bash
-git submodule update --init --recursive
-cmake -S zeromq/ace_robot_zmq/xrce -B build/ace_robot_zmq-xrce \
-  -DACETELE_XRCE_PREFIX="$HOME/.local/lib/acetele/xrce-2.4.2"
-cmake --build build/ace_robot_zmq-xrce --parallel
-```
-
-PX4 参数：
-
-```text
-UXRCE_DDS_CFG=Ethernet
-UXRCE_DDS_AG_IP=<Follower 有线网 IP>
-UXRCE_DDS_PRT=8888
-UXRCE_DDS_DOM_ID=0
-```
-
-明文 ZeroMQ 仅适用于可信有线局域网。非可信网络应使用 `ace-robot-zmq keygen` 生成 CURVE
-证书，并在 TUI 中为双方配置本机私钥和对端公钥。
-
-### 可选图传
-
-图传独立于控制链路，相机或界面故障不会刷新机械臂心跳。
-
-```bash
-# Follower
-python -m ace_robot_zmq cameras
-python -m ace_robot_zmq camera \
-  --front-serial FRONT_SERIAL --wrist-serial WRIST_SERIAL
-
-# Leader
-python -m ace_robot_zmq visualize --follower-host FOLLOWER_IP
-```
-
-图传使用 TCP `5562`，传输 JPEG 彩色图、Zstd 深度图和相机标定信息，不进行数据录制。
-
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
-
-## 自定义配置
-
-RobotSpec 使用 TOML 描述总线、机械臂和关节。关节名用于 URDF 与控制，`servo_id` 只表示
-总线地址，两者不能互相推导。
-
-```toml
-[basic]
-model = "ace_follower"
-backend = "physical"
-
-[buses.arm]
-type = "feetech_packet"
-port = "/dev/ttyUSB0"
-baudrate = 1000000
-cycle_hz = 100
-physical_layer = "ttl"
-family = "hls"
-external_estop = true
-allow_unverified_identity = true # 仅在人工核对舵机型号后使用
-
-[arms.single]
-bus = "arm"
-tool_frame = "link_5"
-
-[[arms.single.joints]]
-name = "joint_1"
-servo_id = 0
-servo_model = "HL3915"
-direction = 1
-home_position_rad = 0.0
-```
-
-示例只展开了一个关节；实际配置必须按 URDF 顺序列出整条机械臂。建议复制最接近的内置
-配置后修改，而不是从空文件开始。
-
-启动前会检查 TOML 字段、URDF 映射、型号 Profile、关节限位和总线预算。任何静态错误都会
-在打开串口前失败。
-
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
-
-## Python API
-
-```python
-from acetele.config import load_robot_spec
-from acetele.runtime import RobotRuntime
-
-runtime = RobotRuntime(load_robot_spec("robot.toml"))
-runtime.connect()
-try:
-    state = runtime.read()
-    print(state.joints)
-finally:
-    runtime.disconnect()
-```
-
-构造 `RobotRuntime` 只执行静态预检；`connect()` 才创建串口和总线 Actor。
-
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
-
-## 开发检查
-
-```bash
-python -m pytest
-python -m compileall acetele
-pre-commit run --all-files
-```
-
-涉及 ROS 2 时额外运行 `colcon build` 和 `colcon test`。涉及真机时，请记录硬件型号、配置、
-测试时长和急停验证结果。
-
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
-
-## 许可证
-
-ACETele 使用 [Apache License 2.0](LICENSE)。第三方子模块遵循各自声明的许可证。
-
-## 联系
-
-- 项目维护者：Xiangyuan Xie
-- 项目地址：<https://github.com/Xiangyuan-Xie/ACETele>
-
-## 致谢
-
-- [ROS 2](https://docs.ros.org/)
-- [Pinocchio](https://stack-of-tasks.github.io/pinocchio/)
-
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
+工作台的布局参考 [Lichtblick](https://lichtblick-suite.github.io/docs/) 和 [Viser](https://github.com/viser-project/viser)。本页采用 [Best-README-Template](https://github.com/othneildrew/Best-README-Template) 的结构，图标和徽章来自 [Tabler](https://tabler.io/icons) 和 [Shields.io](https://shields.io/badges/static-badge)。

@@ -1,8 +1,0 @@
-h5py
-loguru
-numpy
-pin
-pygame
-pyserial
-tomli
-tqdm

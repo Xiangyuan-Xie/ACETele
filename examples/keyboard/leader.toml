@@ -1,0 +1,7 @@
+[session]
+role = "leader"
+transport = "zmq"
+mode = "joint"
+
+[input]
+type = "keyboard"

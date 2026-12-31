@@ -1,0 +1,9 @@
+[session]
+role = "follower"
+mode = "joint"
+transport = "zmq"
+deployment = "standalone"
+
+[robot]
+model = "ace_follower"
+preset = "feetech_hls_ttl"

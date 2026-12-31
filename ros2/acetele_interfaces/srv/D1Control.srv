@@ -1,0 +1,4 @@
+# Same bounded v1 JSON request and response as the local D1 IPC endpoint.
+string<=4096 request
+---
+string<=4096 response
